@@ -9,7 +9,10 @@ import org.springframework.web.bind.annotation.*
 // TODO: complete auth API behavior; this compilable route delegates to an unfinished service.
 @Validated
 @RestController
-class StaffController(private val service: StaffService) {
+class StaffController(
+    private val service: StaffService,
+    private val apiExceptionHandler: ApiExceptionHandler
+) {
     @GetMapping("/api/{code}/auth")
     fun profile(
         @PathVariable
@@ -24,7 +27,7 @@ class StaffController(private val service: StaffService) {
     }
 
     @ExceptionHandler(ConstraintViolationException::class)
-    fun handleConstraintException(error: ConstraintViolationException): Nothing{
-        throw ApiException.InvalidCodeFormat()
+    fun handleConstraintException(error: ConstraintViolationException): ResponseEntity<Map<String, String>> {
+        return apiExceptionHandler.handleDomain(ApiException.InvalidCodeFormat())
     }
 }

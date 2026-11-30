@@ -2,7 +2,7 @@ services:
   postgres:
     image: docker.io/library/postgres:17.10
     ports:
-      - "127.0.0.1:5435:5432"
+      - "5435:5432"
     environment:
       POSTGRES_DB: nto_team
       POSTGRES_USER: nto
