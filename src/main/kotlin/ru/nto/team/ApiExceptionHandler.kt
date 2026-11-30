@@ -4,7 +4,10 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
 // TODO: implement domain errors and validation errors. This only makes unfinished routes usable.
-class ApiException(val status: Int, message: String) : RuntimeException(message)
+sealed class ApiException(val status: Int, message: String) : RuntimeException(message) {
+    class Unauthorized(message: String = "Unauthorized"): ApiException(401, message)
+    class InvalidCodeFormat(): ApiException(400, message = "Invalid code format")
+}
 
 @RestControllerAdvice
 class ApiExceptionHandler {
