@@ -12,4 +12,9 @@ interface PassRequestRepository : JpaRepository<PassRequest, Int> {
     fun findAllByHostIdOrderByValidFromAscIdAsc(hostId: Long): List<PassRequest>
     fun findAllByHostIdAndStatusOrderByValidFromAscIdAsc(hostId: Long, status: RequestStatus): List<PassRequest>
     fun findByIdAndHostId(id: Long, hostId: Long): PassRequest?
+    fun findAllByHostIdAndPhoneAndStatusIn(
+        hostId: Long,
+        phone: String,
+        statuses: Collection<RequestStatus>
+    ): List<PassRequest>
 }

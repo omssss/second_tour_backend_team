@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
+import java.time.Clock
 
 // TODO: complete request API behavior, responses and errors.
 @Validated
@@ -15,7 +16,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 class RequestController(
     private val service: RequestService,
     private val staffService: StaffService,
-    private val apiExceptionHandler: ApiExceptionHandler
+    private val apiExceptionHandler: ApiExceptionHandler,
+    private val clock: Clock
 ) {
     @GetMapping
     fun list(
@@ -44,7 +46,11 @@ class RequestController(
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    fun create(@PathVariable code: String, @RequestBody body: CreateRequestBody) = service.create(code, body)
+    fun create(@PathVariable code: String, @RequestBody body: CreateRequestBody): RequestDetailsDto {
+        val host = staffService.getProfileByCode(code) ?: throw ApiException.Unauthorized()
+        val valid = RequestValidation.validateAndParse(body, clock)
+        return service.create(host, valid)
+    }
 
     @PostMapping("/{id}/cancel")
     fun cancel(@PathVariable code: String, @PathVariable id: Long) = service.cancel(code, id)

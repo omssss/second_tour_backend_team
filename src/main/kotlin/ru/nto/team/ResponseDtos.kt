@@ -24,4 +24,22 @@ class RequestDetailsDto(
     var comment: String?,
     var createdAt: LocalDateTime,
     var updatedAt: LocalDateTime
-)
+) {
+    companion object {
+        fun toDto(from: PassRequest): RequestDetailsDto {
+            return RequestDetailsDto(
+                id = from.id,
+                fullName = from.fullName,
+                phone = from.phone,
+                organization = from.organization,
+                purpose = from.purpose,
+                validFrom = from.validFrom,
+                validTo = from.validTo,
+                status = from.status,
+                comment = from.comment,
+                createdAt = from.createdAt,
+                updatedAt = from.updatedAt,
+            )
+        }
+    }
+}
