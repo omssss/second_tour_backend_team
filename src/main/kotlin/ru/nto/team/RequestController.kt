@@ -67,12 +67,12 @@ class RequestController(
     }
 
     @ExceptionHandler(ConstraintViolationException::class)
-    fun handleConstraintException(error: ConstraintViolationException): ResponseEntity<Map<String, String>> {
+    fun handleConstraintException(): ResponseEntity<Map<String, String>> {
         return apiExceptionHandler.handleDomain(ApiException.InvalidCodeFormat())
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException::class)
-    fun handleRequestParameterException(error: MethodArgumentTypeMismatchException): ResponseEntity<Map<String, String>> {
+    fun handleRequestParameterException(): ResponseEntity<Map<String, String>> {
         return apiExceptionHandler.handleDomain(ApiException.InvalidStatus())
     }
 }

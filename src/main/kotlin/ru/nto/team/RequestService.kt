@@ -16,8 +16,6 @@ import java.time.temporal.ChronoUnit
 @Service
 class RequestService(
     private var passRequestRepository: PassRequestRepository,
-    private val staffRepository: StaffRepository,
-    private val staffService: StaffService,
     private val clock: Clock
 ) {
     fun list(id: Long, status: RequestStatus?): List<RequestListDto> {
@@ -69,8 +67,7 @@ class RequestService(
         ) {
             throw ApiException.DuplicateRequest()
         }
-        val saved = passRequestRepository.save(pass)
-        return RequestDetailsDto.toDto(saved)
+        return savePass(pass)
     }
 
     @Transactional
@@ -80,10 +77,23 @@ class RequestService(
             throw ApiException.InvalidStatusTransition()
         }
         pass.status = RequestStatus.CANCELLED
+        return savePass(pass)
+    }
+
+    @Transactional
+    fun decide(id: Long, body: ValidatedDecisionBody): RequestDetailsDto {
+        val pass = passRequestRepository.findById(id).orElseThrow { ApiException.NotFound() }
+        if (pass.status != RequestStatus.PENDING) {
+            throw ApiException.InvalidStatusTransition()
+        }
+        pass.status = body.status
+        pass.comment = if (body.status == RequestStatus.APPROVED) null else body.comment
+        return savePass(pass)
+    }
+
+    private fun savePass(pass: PassRequest): RequestDetailsDto {
         pass.updatedAt = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS)
         val saved = passRequestRepository.save(pass)
         return RequestDetailsDto.toDto(saved)
     }
-    fun decide(id: Long, body: DecisionBody): RequestDetailsDto =
-        throw ApiException.Unfinished(501, "Task not implemented")
 }

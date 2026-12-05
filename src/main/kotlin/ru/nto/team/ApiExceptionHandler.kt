@@ -11,10 +11,9 @@ sealed class ApiException(val status: Int, message: String) : RuntimeException(m
     class InvalidStatusTransition(): ApiException(409, message = "Invalid status transition")
     class DuplicateRequest(): ApiException(409, message = "Duplicate request")
     class NotFound(): ApiException(404, message = "Request not found")
-    class Unfinished(status: Int, message: String): ApiException(status, message)
 }
 
-class PassRequestValidationException(
+class RequestBodyValidationException(
     val errors: Map<String, String>
 ) : RuntimeException("Validation failed")
 
@@ -24,7 +23,7 @@ class ApiExceptionHandler {
     fun handleDomain(error: ApiException): ResponseEntity<Map<String, String>> =
         ResponseEntity.status(error.status).body(mapOf("error" to error.message!!))
 
-    @ExceptionHandler(PassRequestValidationException::class)
-    fun handlePassValidationException(error: PassRequestValidationException): ResponseEntity<Map<String, Map<String, String>>> =
+    @ExceptionHandler(RequestBodyValidationException::class)
+    fun handlePassValidationException(error: RequestBodyValidationException): ResponseEntity<Map<String, Map<String, String>>> =
         ResponseEntity.status(400).body(mapOf("errors" to error.errors))
 }
