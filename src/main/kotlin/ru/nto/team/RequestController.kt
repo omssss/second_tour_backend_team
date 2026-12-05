@@ -46,14 +46,25 @@ class RequestController(
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    fun create(@PathVariable code: String, @RequestBody body: CreateRequestBody): RequestDetailsDto {
+    fun create(
+        @PathVariable
+        @Pattern(regexp = "^[a-zA-Z0-9]{4}$", message = "Invalid code format")
+        code: String, @RequestBody body: CreateRequestBody
+    ): RequestDetailsDto {
         val host = staffService.getProfileByCode(code) ?: throw ApiException.Unauthorized()
         val valid = RequestValidation.validateAndParse(body, clock)
         return service.create(host, valid)
     }
 
     @PostMapping("/{id}/cancel")
-    fun cancel(@PathVariable code: String, @PathVariable id: Long) = service.cancel(code, id)
+    fun cancel(
+        @PathVariable
+        @Pattern(regexp = "^[a-zA-Z0-9]{4}$", message = "Invalid code format")
+        code: String, @PathVariable id: Long
+    ): RequestDetailsDto {
+        val hostId = staffService.getProfileByCode(code)?.id ?: throw ApiException.Unauthorized()
+        return service.cancel(hostId, id)
+    }
 
     @ExceptionHandler(ConstraintViolationException::class)
     fun handleConstraintException(error: ConstraintViolationException): ResponseEntity<Map<String, String>> {

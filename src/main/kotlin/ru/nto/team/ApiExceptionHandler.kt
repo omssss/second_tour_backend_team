@@ -8,6 +8,7 @@ sealed class ApiException(val status: Int, message: String) : RuntimeException(m
     class Unauthorized(message: String = "Unauthorized"): ApiException(401, message)
     class InvalidCodeFormat(): ApiException(400, message = "Invalid code format")
     class InvalidStatus(): ApiException(400, message = "Invalid status")
+    class InvalidStatusTransition(): ApiException(409, message = "Invalid status transition")
     class DuplicateRequest(): ApiException(409, message = "Duplicate request")
     class NotFound(): ApiException(404, message = "Request not found")
     class Unfinished(status: Int, message: String): ApiException(status, message)

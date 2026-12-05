@@ -73,7 +73,17 @@ class RequestService(
         return RequestDetailsDto.toDto(saved)
     }
 
-    fun cancel(code: String, id: Long): RequestDetailsDto = throw ApiException.Unfinished(501, "Task not implemented")
+    @Transactional
+    fun cancel(hostId: Long, id: Long): RequestDetailsDto {
+        val pass = passRequestRepository.findByIdAndHostId(id, hostId) ?: throw ApiException.NotFound()
+        if (pass.status != RequestStatus.PENDING) {
+            throw ApiException.InvalidStatusTransition()
+        }
+        pass.status = RequestStatus.CANCELLED
+        pass.updatedAt = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS)
+        val saved = passRequestRepository.save(pass)
+        return RequestDetailsDto.toDto(saved)
+    }
     fun decide(id: Long, body: DecisionBody): RequestDetailsDto =
         throw ApiException.Unfinished(501, "Task not implemented")
 }
