@@ -1,10 +1,14 @@
 package ru.nto.team
 
+import com.fasterxml.jackson.core.JsonProcessingException
+import com.fasterxml.jackson.databind.ObjectMapper
 import jakarta.validation.ConstraintViolationException
 import jakarta.validation.constraints.Pattern
 import org.springframework.web.bind.annotation.*
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import com.fasterxml.jackson.module.kotlin.readValue
+import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import java.time.Clock
@@ -16,6 +20,7 @@ import java.time.Clock
 class RequestController(
     private val service: RequestService,
     private val staffService: StaffService,
+    private val objectMapper: ObjectMapper,
     private val apiExceptionHandler: ApiExceptionHandler,
     private val clock: Clock
 ) {
@@ -25,10 +30,16 @@ class RequestController(
         @Pattern(regexp = "^[a-zA-Z0-9]{4}$", message = "Invalid code format")
         code: String,
         @RequestParam(required = false)
-        status: RequestStatus?
+        status: String?,
     ): ResponseEntity<List<RequestListDto>> {
         val id = staffService.getProfileByCode(code)?.id ?: throw ApiException.Unauthorized()
-        return ResponseEntity.ok(service.list(id, status))
+        if (status == null) return ResponseEntity.ok(service.list(id, null))
+        if (status.isBlank()) throw ApiException.InvalidStatus()
+        try {
+            return ResponseEntity.ok(service.list(id, RequestStatus.valueOf(status)))
+        } catch (_: IllegalArgumentException) {
+            throw ApiException.InvalidStatus()
+        }
     }
 
     @GetMapping("/{id}")
@@ -49,9 +60,14 @@ class RequestController(
     fun create(
         @PathVariable
         @Pattern(regexp = "^[a-zA-Z0-9]{4}$", message = "Invalid code format")
-        code: String, @RequestBody body: CreateRequestBody
+        code: String, @RequestBody rawJson: String
     ): RequestDetailsDto {
         val host = staffService.getProfileByCode(code) ?: throw ApiException.Unauthorized()
+        val body: CreateRequestBody = try {
+            objectMapper.readValue(rawJson)
+        } catch (_: JsonProcessingException) {
+            throw HttpMessageNotReadableException("")
+        }
         val valid = RequestValidation.validateAndParse(body, clock)
         return service.create(host, valid)
     }
