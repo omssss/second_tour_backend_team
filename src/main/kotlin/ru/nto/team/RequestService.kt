@@ -81,8 +81,7 @@ class RequestService(
     }
 
     @Transactional
-    fun decide(id: Long, body: ValidatedDecisionBody): RequestDetailsDto {
-        val pass = passRequestRepository.findById(id).orElseThrow { ApiException.NotFound() }
+    fun decide(pass: PassRequest, body: ValidatedDecisionBody): RequestDetailsDto {
         if (pass.status != RequestStatus.PENDING) {
             throw ApiException.InvalidStatusTransition()
         }
@@ -90,6 +89,8 @@ class RequestService(
         pass.comment = if (body.status == RequestStatus.APPROVED) null else body.comment
         return savePass(pass)
     }
+
+    fun getPass(id: Long) = passRequestRepository.findById(id).orElseThrow { ApiException.NotFound() }
 
     private fun savePass(pass: PassRequest): RequestDetailsDto {
         pass.updatedAt = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS)

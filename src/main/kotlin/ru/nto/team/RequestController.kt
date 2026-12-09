@@ -24,6 +24,8 @@ class RequestController(
     private val apiExceptionHandler: ApiExceptionHandler,
     private val clock: Clock
 ) {
+    private val CODE_REGEX = Regex("^[a-zA-Z0-9]{4}\$")
+
     @GetMapping
     fun list(
         @PathVariable
@@ -59,7 +61,7 @@ class RequestController(
     @ResponseStatus(HttpStatus.CREATED)
     fun create(
         @PathVariable
-        @Pattern(regexp = "^[a-zA-Z0-9]{4}$", message = "Invalid code format")
+        //@Pattern(regexp = "^[a-zA-Z0-9]{4}$", message = "Invalid code format")
         code: String, @RequestBody rawJson: String
     ): RequestDetailsDto {
         val body: CreateRequestBody = try {
@@ -67,6 +69,7 @@ class RequestController(
         } catch (_: JsonProcessingException) {
             throw HttpMessageNotReadableException("")
         }
+        if (!CODE_REGEX.matches(code)) throw ApiException.InvalidCodeFormat()
         val host = staffService.getProfileByCode(code) ?: throw ApiException.Unauthorized()
         val valid = RequestValidation.validateAndParse(body, clock)
         return service.create(host, valid)
