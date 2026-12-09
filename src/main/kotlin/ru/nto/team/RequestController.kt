@@ -62,12 +62,12 @@ class RequestController(
         @Pattern(regexp = "^[a-zA-Z0-9]{4}$", message = "Invalid code format")
         code: String, @RequestBody rawJson: String
     ): RequestDetailsDto {
-        val host = staffService.getProfileByCode(code) ?: throw ApiException.Unauthorized()
         val body: CreateRequestBody = try {
             objectMapper.readValue(rawJson)
         } catch (_: JsonProcessingException) {
             throw HttpMessageNotReadableException("")
         }
+        val host = staffService.getProfileByCode(code) ?: throw ApiException.Unauthorized()
         val valid = RequestValidation.validateAndParse(body, clock)
         return service.create(host, valid)
     }
